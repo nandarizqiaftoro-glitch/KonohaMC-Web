@@ -1,0 +1,130 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model AdminUser {
+  id            String   @id @default(uuid())
+  minecraftUuid String   @unique
+  username      String?
+  passwordHash  String
+  role          String   @default("EDITOR")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions      AdminSession[]
+  logs          ActivityLog[]
+  announcements Announcement[]
+}
+
+model AdminSession {
+  id        String    @id @default(uuid())
+  token     String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model ActivityLog {
+  id            String     @id @default(uuid())
+  userId        String?
+  user          AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action        String
+  resource      String?
+  previousValue String?
+  newValue      String?
+  success       Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+}
+
+model Announcement {
+  id        String     @id @default(uuid())
+  title     String
+  body      String
+  pinned    Boolean    @default(false)
+  published Boolean    @default(true)
+  authorId  String?
+  author    AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([published, createdAt])
+}
+
+model StaffMember {
+  id        String   @id @default(uuid())
+  name      String
+  role      String
+  bio       String?
+  avatarUrl String?
+  uuid      String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Feature {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  icon        String   @default("sparkles")
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ServerRule {
+  id        String   @id @default(uuid())
+  title     String
+  body      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Faq {
+  id        String   @id @default(uuid())
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SocialLink {
+  id        String   @id @default(uuid())
+  label     String
+  url       String
+  icon      String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MediaAsset {
+  id           String   @id @default(uuid())
+  url          String
+  mimeType     String?
+  size         Int?
+  assignedUuid String?  @unique
+  createdAt    DateTime @default(now())
+
+  @@index([assignedUuid])
+}
