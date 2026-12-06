@@ -46,6 +46,16 @@ app.use("/api/admin", adminServerRouter);
 app.use("/api/admin", adminPfpRouter);
 app.use("/api/admin", adminRouter);
 
+// Serve the React frontend in production (Railway)
+if (process.env.NODE_ENV === "production") {
+  const frontendPath = path.join(process.cwd(), "..", "frontend", "dist");
+  app.use(express.static(frontendPath));
+  
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(frontendPath, "index.html"));
+  });
+}
+
 app.listen(PORT, () => {
   console.log(`Backend listening on http://localhost:${PORT}`);
 });
