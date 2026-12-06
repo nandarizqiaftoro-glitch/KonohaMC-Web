@@ -96,7 +96,7 @@ router.post("/pfp",
 
 router.delete("/pfp/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: AuthedRequest, res) => {
   try {
-    const asset = await prisma.mediaAsset.findUnique({ where: { id: req.params.id } });
+    const asset = await prisma.mediaAsset.findUnique({ where: { id: String(req.params.id) } });
     if (!asset) return res.status(404).json({ error: "Not found" });
     const oldFile = path.join(UPLOAD_DIR, asset.url.replace(/^\/uploads\//, ""));
     if (fs.existsSync(oldFile)) {

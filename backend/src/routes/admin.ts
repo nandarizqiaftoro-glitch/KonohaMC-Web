@@ -156,9 +156,9 @@ router.patch("/features/reorder", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"
 router.put("/features/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
   const parsed = FeatureSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input", fields: parsed.error.flatten().fieldErrors });
-  const existing = await prisma.feature.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.feature.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  const updated = await prisma.feature.update({ where: { id: req.params.id }, data: parsed.data });
+  const updated = await prisma.feature.update({ where: { id: String(req.params.id) }, data: parsed.data });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "FEATURE_UPDATE", resource: `feature:${updated.id}`,
       previousValue: JSON.stringify({ title: existing.title }),
@@ -168,9 +168,9 @@ router.put("/features/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), as
 });
 
 router.delete("/features/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
-  const existing = await prisma.feature.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.feature.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  await prisma.feature.delete({ where: { id: req.params.id } });
+  await prisma.feature.delete({ where: { id: String(req.params.id) } });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "FEATURE_DELETE", resource: `feature:${existing.id}`,
       previousValue: JSON.stringify({ title: existing.title }), success: true },
@@ -208,9 +208,9 @@ router.patch("/rules/reorder", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]),
 router.put("/rules/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
   const parsed = RuleSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input", fields: parsed.error.flatten().fieldErrors });
-  const existing = await prisma.serverRule.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.serverRule.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  const updated = await prisma.serverRule.update({ where: { id: req.params.id }, data: parsed.data });
+  const updated = await prisma.serverRule.update({ where: { id: String(req.params.id) }, data: parsed.data });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "RULE_UPDATE", resource: `rule:${updated.id}`,
       previousValue: JSON.stringify({ title: existing.title }),
@@ -220,9 +220,9 @@ router.put("/rules/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async
 });
 
 router.delete("/rules/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
-  const existing = await prisma.serverRule.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.serverRule.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  await prisma.serverRule.delete({ where: { id: req.params.id } });
+  await prisma.serverRule.delete({ where: { id: String(req.params.id) } });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "RULE_DELETE", resource: `rule:${existing.id}`,
       previousValue: JSON.stringify({ title: existing.title }), success: true },
@@ -260,9 +260,9 @@ router.patch("/faq/reorder", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), a
 router.put("/faq/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
   const parsed = FaqSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input", fields: parsed.error.flatten().fieldErrors });
-  const existing = await prisma.faq.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.faq.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  const updated = await prisma.faq.update({ where: { id: req.params.id }, data: parsed.data });
+  const updated = await prisma.faq.update({ where: { id: String(req.params.id) }, data: parsed.data });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "FAQ_UPDATE", resource: `faq:${updated.id}`,
       previousValue: JSON.stringify({ question: existing.question }),
@@ -272,9 +272,9 @@ router.put("/faq/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (
 });
 
 router.delete("/faq/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
-  const existing = await prisma.faq.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.faq.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  await prisma.faq.delete({ where: { id: req.params.id } });
+  await prisma.faq.delete({ where: { id: String(req.params.id) } });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "FAQ_DELETE", resource: `faq:${existing.id}`,
       previousValue: JSON.stringify({ question: existing.question }), success: true },
@@ -317,10 +317,10 @@ router.post("/announcements", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), 
 router.put("/announcements/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
   const parsed = AnnouncementSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input", fields: parsed.error.flatten().fieldErrors });
-  const existing = await prisma.announcement.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.announcement.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
   const updated = await prisma.announcement.update({
-    where: { id: req.params.id }, data: parsed.data,
+    where: { id: String(req.params.id) }, data: parsed.data,
     include: { author: { select: { username: true } } },
   });
   await prisma.activityLog.create({
@@ -332,9 +332,9 @@ router.put("/announcements/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]
 });
 
 router.delete("/announcements/:id", requireRole(["OWNER", "DEV", "ADMIN", "EDITOR"]), async (req: AuthedRequest, res) => {
-  const existing = await prisma.announcement.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.announcement.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  await prisma.announcement.delete({ where: { id: req.params.id } });
+  await prisma.announcement.delete({ where: { id: String(req.params.id) } });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "ANNOUNCEMENT_DELETE", resource: `announcement:${existing.id}`,
       previousValue: JSON.stringify({ title: existing.title }), success: true },
@@ -382,9 +382,9 @@ router.patch("/staff/reorder", requireRole(["OWNER", "DEV", "ADMIN"]), async (re
 router.put("/staff/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: AuthedRequest, res) => {
   const parsed = StaffSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input", fields: parsed.error.flatten().fieldErrors });
-  const existing = await prisma.staffMember.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.staffMember.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  const updated = await prisma.staffMember.update({ where: { id: req.params.id }, data: {
+  const updated = await prisma.staffMember.update({ where: { id: String(req.params.id) }, data: {
     name: parsed.data.name, role: parsed.data.role,
     bio: parsed.data.bio || null, avatarUrl: parsed.data.avatarUrl || null, uuid: parsed.data.uuid || null,
   }});
@@ -397,9 +397,9 @@ router.put("/staff/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: Aut
 });
 
 router.delete("/staff/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: AuthedRequest, res) => {
-  const existing = await prisma.staffMember.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.staffMember.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  await prisma.staffMember.delete({ where: { id: req.params.id } });
+  await prisma.staffMember.delete({ where: { id: String(req.params.id) } });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "STAFF_DELETE", resource: `staff:${existing.id}`,
       previousValue: JSON.stringify({ name: existing.name }), success: true },
@@ -444,9 +444,9 @@ router.patch("/social/reorder", requireRole(["OWNER", "DEV", "ADMIN"]), async (r
 router.put("/social/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: AuthedRequest, res) => {
   const parsed = SocialSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input", fields: parsed.error.flatten().fieldErrors });
-  const existing = await prisma.socialLink.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.socialLink.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  const updated = await prisma.socialLink.update({ where: { id: req.params.id }, data: {
+  const updated = await prisma.socialLink.update({ where: { id: String(req.params.id) }, data: {
     label: parsed.data.label, url: parsed.data.url, icon: parsed.data.icon || null,
   }});
   await prisma.activityLog.create({
@@ -458,9 +458,9 @@ router.put("/social/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: Au
 });
 
 router.delete("/social/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: AuthedRequest, res) => {
-  const existing = await prisma.socialLink.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.socialLink.findUnique({ where: { id: String(req.params.id) } });
   if (!existing) return res.status(404).json({ error: "Not found" });
-  await prisma.socialLink.delete({ where: { id: req.params.id } });
+  await prisma.socialLink.delete({ where: { id: String(req.params.id) } });
   await prisma.activityLog.create({
     data: { userId: req.user!.id, action: "SOCIAL_DELETE", resource: `social:${existing.id}`,
       previousValue: JSON.stringify({ label: existing.label }), success: true },

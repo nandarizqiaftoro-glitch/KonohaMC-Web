@@ -58,7 +58,7 @@ router.post(
   }
 );
 router.delete("/media/:id", requireRole(["OWNER", "DEV", "ADMIN"]), async (req: AuthedRequest, res) => {
-  const asset = await prisma.mediaAsset.findUnique({ where: { id: req.params.id } });
+  const asset = await prisma.mediaAsset.findUnique({ where: { id: String(req.params.id) } });
   if (!asset) return res.status(404).json({ error: "Not found" });
 
   const filename = asset.url.replace(/^\/uploads\//, "");

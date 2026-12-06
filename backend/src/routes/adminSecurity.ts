@@ -95,7 +95,7 @@ router.get("/security/sessions", requireRole(["OWNER", "DEV"]), async (req: Auth
 });
 
 router.delete("/security/sessions/:id", requireRole(["OWNER", "DEV"]), async (req: AuthedRequest, res) => {
-  const session = await prisma.adminSession.findUnique({ where: { id: req.params.id } });
+  const session = await prisma.adminSession.findUnique({ where: { id: String(req.params.id) } });
   if (!session) return res.status(404).json({ error: "Session not found" });
 
   await prisma.adminSession.delete({ where: { id: session.id } });
@@ -111,7 +111,7 @@ router.delete("/security/sessions/:id", requireRole(["OWNER", "DEV"]), async (re
 });
 
 router.delete("/security/sessions/user/:userId", requireRole(["OWNER", "DEV"]), async (req: AuthedRequest, res) => {
-  const target = await prisma.adminUser.findUnique({ where: { id: req.params.userId } });
+  const target = await prisma.adminUser.findUnique({ where: { id: String(req.params.userId) } });
   if (!target) return res.status(404).json({ error: "User not found" });
 
   if (target.id === req.user!.id) {

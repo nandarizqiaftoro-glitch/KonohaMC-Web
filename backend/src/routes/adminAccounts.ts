@@ -53,7 +53,7 @@ router.post("/accounts", requireRole(["OWNER", "DEV"]), async (req: AuthedReques
   }
   const { minecraftUuid, username, password, role } = parsed.data;
 
-  // Both OWNER and DEV can create any role — no restrictions.
+  // Both OWNER and DEV can create any role â€” no restrictions.
   if (!isPrivileged(req.user!.role)) {
     return res.status(403).json({ error: "Your role cannot create accounts" });
   }
@@ -95,7 +95,7 @@ router.put("/accounts/:id", requireRole(["OWNER", "DEV"]), async (req: AuthedReq
     return res.status(400).json({ error: "Invalid input", fields: parsed.error.flatten().fieldErrors });
   }
 
-  const target = await prisma.adminUser.findUnique({ where: { id: req.params.id } });
+  const target = await prisma.adminUser.findUnique({ where: { id: String(req.params.id) } });
   if (!target) return res.status(404).json({ error: "Account not found" });
 
   const actor = req.user!;
@@ -124,7 +124,7 @@ router.put("/accounts/:id", requireRole(["OWNER", "DEV"]), async (req: AuthedReq
     if (isPrivileged(target.role) && !isPrivileged(parsed.data.role)) {
       if (await wouldLeaveNoPrivileged(target.id)) {
         return res.status(400).json({
-          error: "Cannot demote the last OWNER/DEV account — the site needs at least one privileged admin",
+          error: "Cannot demote the last OWNER/DEV account â€” the site needs at least one privileged admin",
         });
       }
     }
@@ -167,7 +167,7 @@ router.put("/accounts/:id", requireRole(["OWNER", "DEV"]), async (req: AuthedReq
 });
 
 router.delete("/accounts/:id", requireRole(["OWNER", "DEV"]), async (req: AuthedRequest, res) => {
-  const target = await prisma.adminUser.findUnique({ where: { id: req.params.id } });
+  const target = await prisma.adminUser.findUnique({ where: { id: String(req.params.id) } });
   if (!target) return res.status(404).json({ error: "Account not found" });
 
   if (req.user!.id === target.id) {
@@ -177,10 +177,10 @@ router.delete("/accounts/:id", requireRole(["OWNER", "DEV"]), async (req: Authed
     return res.status(403).json({ error: "Your role cannot manage accounts" });
   }
 
-  // Same "last privileged" rule — OWNER and DEV are interchangeable.
+  // Same "last privileged" rule â€” OWNER and DEV are interchangeable.
   if (isPrivileged(target.role) && (await wouldLeaveNoPrivileged(target.id))) {
     return res.status(400).json({
-      error: "Cannot delete the last OWNER/DEV account — the site needs at least one privileged admin",
+      error: "Cannot delete the last OWNER/DEV account â€” the site needs at least one privileged admin",
     });
   }
 

@@ -15,7 +15,7 @@ const SITE_DEFAULTS: Record<string, string> = {
   serverVersion: "1.21",
   maxPlayers: "100",
   discordUrl: "https://discord.gg/konohamc",
-  footerText: "© KonohaMC. Not affiliated with Mojang.",
+  footerText: "Â© KonohaMC. Not affiliated with Mojang.",
   javaEnabled: "true",
   bedrockEnabled: "true",
   siteTimezone: "auto",
