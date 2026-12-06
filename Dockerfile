@@ -9,6 +9,10 @@ RUN npm run build
 # Stage 2: Build the backend and serve
 FROM node:20-alpine
 WORKDIR /app/backend
+
+# ⚠️ Install Python and build tools required to compile argon2
+RUN apk add --no-cache python3 make g++
+
 COPY backend/package*.json ./
 RUN npm install
 COPY backend/ ./
