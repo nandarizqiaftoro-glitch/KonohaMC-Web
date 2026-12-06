@@ -161,7 +161,7 @@ export default function SecuritySettings() {
             </div>
             <div>
               <div className="text-xs text-text-muted">Last login</div>
-              <div>{overview.lastLogin ? rel(overview.lastLogin) : "—"}</div>
+              <div>{overview.lastLogin ? rel(overview.lastLogin) : "â€”"}</div>
               {overview.lastLogin && (
                 <div className="text-xs text-text-muted">{abs(overview.lastLogin)}</div>
               )}
@@ -296,24 +296,24 @@ export default function SecuritySettings() {
         </h3>
         <ul className="space-y-2 text-sm text-text-muted">
           <li className="flex items-start gap-2">
-            <span className="text-primary shrink-0 mt-0.5">•</span>
+            <span className="text-primary shrink-0 mt-0.5">â€¢</span>
             Passwords are hashed with <strong className="text-text">Argon2id</strong> (industry-standard, memory-hard). Never stored or logged in plaintext.
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-primary shrink-0 mt-0.5">•</span>
+            <span className="text-primary shrink-0 mt-0.5">â€¢</span>
             Sessions expire after <strong className="text-text">8 hours</strong> and use HttpOnly, SameSite=Lax cookies.
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-primary shrink-0 mt-0.5">•</span>
+            <span className="text-primary shrink-0 mt-0.5">â€¢</span>
             Login attempts are limited to <strong className="text-text">10 per 15 minutes</strong> per IP.
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-primary shrink-0 mt-0.5">•</span>
+            <span className="text-primary shrink-0 mt-0.5">â€¢</span>
             <span><strong className="text-text">OWNER</strong> and <strong className="text-text">DEV</strong> have identical full access. <strong className="text-text">ADMIN</strong> has content-only access.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-primary shrink-0 mt-0.5">•</span>
-            The website <strong className="text-text">never touches server control</strong> — all game-server operations stay in Pterodactyl.
+            <span className="text-primary shrink-0 mt-0.5">â€¢</span>
+            The website <strong className="text-text">never touches server control</strong> â€” all game-server operations stay in Pterodactyl.
           </li>
         </ul>
       </div>
@@ -329,7 +329,7 @@ function ChangePasswordCard() {
   const [showNew, setShowNew] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  
 
   const strength = (() => {
     const p = newPassword;
@@ -348,7 +348,7 @@ function ChangePasswordCard() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null); setErrors({});
+    setError(null); 
     if (!currentPassword) return setError("Current password is required");
     if (newPassword.length < 12) return setError("New password must be at least 12 characters");
     if (newPassword !== confirmPassword) return setError("New passwords don't match");
@@ -361,9 +361,9 @@ function ChangePasswordCard() {
         body: JSON.stringify({ currentPassword, newPassword }),
       });
       setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
-      showToast("success", "Password changed — other sessions signed out");
+      showToast("success", "Password changed â€” other sessions signed out");
     } catch (err: any) {
-      if (err?.fields) setErrors(err.fields);
+      
       setError(err?.message || "Failed to change password");
     } finally {
       setSubmitting(false);

@@ -14,21 +14,6 @@ export const DEFAULT_SEO: SeoConfig = {
   seoTwitterHandle: "",
 };
 
-function setOrCreate(selector: string, attr: string, value: string, tag = "meta") {
-  if (!value) {
-    const el = document.head.querySelector(selector);
-    if (el) el.remove();
-    return;
-  }
-  let el = document.head.querySelector(selector) as HTMLElement | null;
-  if (!el) {
-    el = document.createElement(tag);
-    const attrMatch = selector.match(/\[([^=]+)="([^"]+)"\]/);
-    if (attrMatch) el.setAttribute(attrMatch[1], attrMatch[2]);
-    document.head.appendChild(el);
-  }
-  el.setAttribute(attr, value);
-}
 
 export function applySeo(input: Partial<SeoConfig>) {
   try {

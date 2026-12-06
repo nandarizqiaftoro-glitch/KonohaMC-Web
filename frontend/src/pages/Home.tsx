@@ -73,7 +73,7 @@ export default function Home() {
     return () => ctx.revert();
   }, [reduced, announcements, features, gallery, rules, faq, staff, site]);
 
-  const RENDERERS: Record<string, () => JSX.Element | null> = {
+  const RENDERERS: Record<string, () => React.ReactNode> = {
     hero: () => <Hero settings={site?.settings || null} />,
     announcements: () => <Announcements items={announcements?.items || []} />,
     features: () => <Features items={features?.items || []} />,
